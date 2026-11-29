@@ -217,7 +217,7 @@ new TimeCampAPI(apiKey: string, config?: TimeCampAPIConfig)
 | `timer.status()` | Get the current timer status | None | `Promise<any>` |
 | `timeEntries.get()` | Get time entries | `params?: TimeCampTimeEntriesRequest` | `Promise<TimeCampTimeEntry[]>` |
 | `timeEntries.create()` | Create a new time entry | `entry: TimeCampCreateTimeEntryRequest` | `Promise<TimeCampCreateTimeEntryResponse>` |
-| `timeEntries.update()` | Update an existing time entry | `id: number, data: Partial<TimeCampCreateTimeEntryRequest>` | `Promise<TimeCampCreateTimeEntryResponse>` |
+| `timeEntries.update()` | Update an existing time entry. Sends only the given fields; `billable` is sent only when given (TimeCamp sets the billable flag of a new task itself) | `id: number, data: Partial<TimeCampCreateTimeEntryRequest>` | `Promise<TimeCampCreateTimeEntryResponse>` |
 | `timeEntries.delete()` | Delete a time entry | `id: number` | `Promise<{success: boolean, message: string}>` |
 | `timeEntries.getTags(entryId)` | Get tags for time entry | `entryId: number` | `Promise<TimeCampEntryTagsResponse>` |
 | `timeEntries.addTags(entryId, tagIds)` | Add tags to time entry | `entryId: number, tagIds: number[]` | `Promise<string[]>` |

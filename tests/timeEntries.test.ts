@@ -77,6 +77,38 @@ describe('Time Entries API', () => {
     );
   });
 
+  it('timeEntries.update with a task_id does not send the billable flag of the task', async () => {
+    mockFetch.mockResolvedValueOnce(createMockResponse({ entry_id: '99' }));
+
+    const result = await api.timeEntries.update(99, { task_id: 12, description: 'Reviewed the plan' });
+
+    expect(result).toEqual({ success: true, id: '99', message: 'Time entry updated successfully' });
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    const [url, init] = mockFetch.mock.calls[0];
+    expect(url).toContain('/entries');
+    expect(init.method).toBe('PUT');
+    expect(JSON.parse(init.body)).toEqual({
+      id: '99',
+      service: 'npm-timecamp-api',
+      task_id: 12,
+      description: 'Reviewed the plan',
+    });
+  });
+
+  it('timeEntries.update sends the billable flag only when the caller sets it', async () => {
+    mockFetch.mockResolvedValueOnce(createMockResponse({ entry_id: '99' }));
+
+    await api.timeEntries.update(99, { task_id: 12, billable: false });
+
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(mockFetch.mock.calls[0][1].body)).toEqual({
+      id: '99',
+      service: 'npm-timecamp-api',
+      task_id: 12,
+      billable: 0,
+    });
+  });
+
   it('timeEntries.removeTags removes tags from entry', async () => {
     const mockResponse = ['15'];
     mockFetch.mockResolvedValueOnce(createMockResponse(mockResponse));

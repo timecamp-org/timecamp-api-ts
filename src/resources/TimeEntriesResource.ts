@@ -156,14 +156,11 @@ export class TimeEntriesResource extends BaseResource {
       if (entry.description !== undefined) updateData.description = entry.description;
       if (entry.start_time !== undefined) updateData.start_time = entry.start_time;
       if (entry.end_time !== undefined) updateData.end_time = entry.end_time;
+      // Send billable only when the caller sets it. When the task changes, TimeCamp sets the
+      // billable flag of the new task by itself. Copying the task's flag here changed the
+      // billable flag of entries whose task did not change.
       if (entry.billable !== undefined) {
         updateData.billable = entry.billable ? 1 : 0;
-      } else if (entry.task_id) {
-        // timecamp api is not doing this by default so we need to get the task and set the billable flag
-        const task = await this.tasksResource.getById(entry.task_id);
-        if (task) {
-          updateData.billable = task.billable;
-        }
       }
 
       const response = await this.makeRequest<any>('PUT', 'entries', { json: updateData });
