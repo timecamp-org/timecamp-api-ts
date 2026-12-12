@@ -18,7 +18,7 @@ export {
 export type { ResourceCustomFieldsAPI, CreateCustomFieldPayload, UpdateCustomFieldPayload } from './resources';
 
 // HTTP Client (for advanced usage)
-export { HttpClient, TimeCampAPIError } from './client';
+export { HttpClient, TimeCampAPIError, parseTimeCampRateLimit } from './client';
 export type { MakeRequestOptions, HttpClientConfig } from './client';
 
 // Utilities
