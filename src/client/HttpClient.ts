@@ -1,4 +1,5 @@
-import { TimeCampAPIConfig } from '../types';
+import { TimeCampAPIConfig, TimeCampRateLimit } from '../types';
+import { parseTimeCampRateLimit } from './rateLimit';
 
 export interface MakeRequestOptions {
   params?: Record<string, string>;
@@ -20,19 +21,22 @@ export interface HttpClientConfig {
 export class TimeCampAPIError extends Error {
   public status: number;
   public responseData: any;
+  public rateLimit?: TimeCampRateLimit;
 
-  constructor(status: number, responseData: any) {
+  constructor(status: number, responseData: any, rateLimit?: TimeCampRateLimit) {
     const message = `TimeCamp API error: ${status} - ${JSON.stringify(responseData)}`;
     super(message);
     this.name = 'TimeCampAPIError';
     this.status = status;
     this.responseData = responseData;
+    this.rateLimit = rateLimit;
   }
 }
 
 export class HttpClient {
   private config: HttpClientConfig;
   private clientName: string;
+  private fetchImplementation: typeof fetch;
 
   constructor(apiKey: string, config?: TimeCampAPIConfig) {
     if (!apiKey) {
@@ -40,6 +44,7 @@ export class HttpClient {
     }
 
     this.clientName = config?.clientName || 'npm-timecamp-api';
+    this.fetchImplementation = config?.fetch ?? ((input, init) => fetch(input, init));
 
     this.config = {
       baseURL: config?.baseURL || 'https://app.timecamp.com/third_party/api',
@@ -84,7 +89,7 @@ export class HttpClient {
     const timeoutId = setTimeout(() => controller.abort(), this.config.timeout);
 
     try {
-      const response = await fetch(url, {
+      const response = await this.fetchImplementation(url, {
         ...options,
         signal: controller.signal,
       });
@@ -138,7 +143,7 @@ export class HttpClient {
         const responseData = await response.json().catch(() => null);
 
         if (!response.ok) {
-          const error = new TimeCampAPIError(response.status, responseData);
+          const error = new TimeCampAPIError(response.status, responseData, parseTimeCampRateLimit(response.headers));
 
           // Retry on 429
           if (response.status === 429 && attempt < maxRetries) {

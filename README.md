@@ -183,6 +183,32 @@ new TimeCampAPI(apiKey: string, config?: TimeCampAPIConfig)
 - `config`: Optional configuration object
   - `baseURL`: Custom API base URL (default: 'https://app.timecamp.com/third_party/api')
   - `timeout`: Request timeout in milliseconds (default: 10000)
+  - `clientName`: Sent as `User-Agent` and `X-Client-Name` (default: 'npm-timecamp-api')
+  - `fetch`: Function used for every request instead of the global `fetch`, for example to count, pause or proxy requests
+
+### Rate limits
+
+TimeCamp limits API calls per user per hour and per minute. Responses carry the `X-RateLimit-Remaining-Hour`, `X-RateLimit-Limit-Hour`, `X-RateLimit-Remaining-Minute` and `X-RateLimit-Limit-Minute` headers, and a call over the limit gets HTTP 429.
+
+```typescript
+import { TimeCampAPI, TimeCampAPIError, parseTimeCampRateLimit } from 'timecamp-api';
+
+const api = new TimeCampAPI('your-api-key', {
+  fetch: async (input, init) => {
+    const response = await fetch(input, init);
+    console.log(parseTimeCampRateLimit(response.headers)); // { remainingHour: 341, limitHour: 360, remainingMinute: 59, limitMinute: 60 }
+    return response;
+  },
+});
+
+try {
+  await api.timeEntries.get({ date_from: '2026-12-01', date_to: '2026-12-07' });
+} catch (error) {
+  if (error instanceof TimeCampAPIError && error.status === 429) {
+    console.log(error.rateLimit); // { remainingHour: 0, limitHour: 360, ... } when TimeCamp sent the headers
+  }
+}
+```
 
 ### Methods
 
@@ -1278,6 +1304,8 @@ Based on the [TimeCamp API documentation](https://developer.timecamp.com/).
 ## Recent Updates
 
 ### Version 1.9.0
+- Added the `fetch` config option, used for every request instead of the global `fetch`
+- Added `parseTimeCampRateLimit()` and `TimeCampAPIError.rateLimit` for the `X-RateLimit-*` headers
 - Added computer activities tracking (`computerActivities.get()`) with automatic application name resolution
 
 ### Version 1.8.0

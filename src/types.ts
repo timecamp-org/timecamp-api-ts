@@ -22,6 +22,16 @@ export interface TimeCampAPIConfig {
   baseURL?: string;
   timeout?: number;
   clientName?: string;
+  /** Used for every request instead of the global fetch, for example to count, pause or proxy requests. */
+  fetch?: typeof fetch;
+}
+
+/** Values of the X-RateLimit-* response headers. A field is missing when TimeCamp did not send its header. */
+export interface TimeCampRateLimit {
+  remainingHour?: number;
+  limitHour?: number;
+  remainingMinute?: number;
+  limitMinute?: number;
 }
 
 export interface TimeCampAPIResponse<T> {
